@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Курс · Лектория</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+<a href="/">← Все курсы</a>
+<section class="course-head">
+  <img th:src="|/art/${course.cover}.svg|" alt="">
+  <small th:text="${course.published ? 'Опубликован' : 'Черновик'}"></small>
+  <h1 th:text="${course.title}"></h1>
+  <p th:text="${course.description}"></p>
+  <div th:replace="~{fragments :: metrics(${stats})}"></div>
+  <details th:if="${me.teacher}">
+    <summary>Изменить курс</summary>
+    <form th:replace="~{fragments :: courseForm(@{/teach/{id}/edit(id=${course.id})}, ${course})}"></form>
+  </details>
+  <form th:if="${me.teacher and !course.published}" th:action="@{/teach/{id}/publish(id=${course.id})}" method="post">
+    <button>Опубликовать курс</button>
+  </form>
+</section>
+<div class="grid">
+  <section th:replace="~{fragments :: materials('Уроки', ${lessons}, 'lessons', '＋ Добавить урок')}"></section>
+  <section th:replace="~{fragments :: materials('Задания', ${tasks}, 'assignments', '＋ Добавить задание')}"></section>
+</div>
+</main>
+</body>
+</html>

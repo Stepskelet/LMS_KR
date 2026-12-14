@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ошибка · Лектория</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+<section class="auth" th:switch="${status}">
+  <small th:text="|Ошибка ${status}|"></small>
+  <h2 th:case="403">У вас нет доступа к этому материалу</h2>
+  <h2 th:case="404">Страница не найдена</h2>
+  <h2 th:case="409">Запись уже существует</h2>
+  <h2 th:case="400">Проверьте заполнение полей</h2>
+  <h2 th:case="*">Не удалось выполнить запрос</h2>
+  <a href="/">На главную →</a>
+</section>
+</main>
+</body>
+</html>

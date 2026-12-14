@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход · Лектория</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+<section class="auth">
+  <small>Учебная платформа</small>
+  <h1>Вход в Лекторию</h1>
+  <p class="problem" th:if="${param.error}">Проверьте почту и пароль.</p>
+  <p th:if="${param.created}">Аккаунт создан. Войдите с новым паролем.</p>
+  <form th:action="@{/login}" method="post">
+    <label>Электронная почта<input type="email" name="username" autocomplete="username" placeholder="name@example.ru" required></label>
+    <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Войти</button>
+  </form>
+  <a href="/register">Зарегистрироваться как студент →</a>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Курсы · Лектория</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+<div class="heading">
+  <h1><span th:text="${page == 'catalog' ? 'Каталог курсов' : 'Мои курсы'}"></span> <em id="count" th:text="${courses.size()}"></em></h1>
+  <label class="search"><svg><use href="#search"/></svg><input id="searchInput" type="search" aria-label="Поиск по курсам" placeholder="Поиск по курсам"></label>
+</div>
+<details th:if="${me.teacher}" class="new">
+  <summary>＋ Создать курс</summary>
+  <form th:replace="~{fragments :: courseForm(@{/teach/courses}, null)}"></form>
+</details>
+<div class="filters" th:if="${me.teacher or page == 'catalog'}">
+  <button data-filter="all" aria-pressed="true">Все курсы</button>
+  <button data-filter="in" aria-pressed="false" th:text="${me.teacher ? 'Опубликованные' : 'Мои курсы'}"></button>
+  <button data-filter="out" aria-pressed="false" th:text="${me.teacher ? 'Черновики' : 'Доступны для записи'}"></button>
+</div>
+<div class="catalog">
+  <article class="card" th:each="c : ${courses}" th:with="inside=${me.teacher ? c.published : joined.contains(c.id)}" th:attr="data-state=${inside ? 'in' : 'out'}">
+    <div class="art">
+      <img th:src="|/art/${c.cover}.svg|" alt="">
+      <span class="badge" th:if="${inside or me.teacher}" th:classappend="${inside ? 'green' : ''}" th:text="${me.teacher ? (inside ? 'Опубликован' : 'Черновик') : 'Вы записаны'}"></span>
+    </div>
+    <div class="card-body">
+      <div class="about">
+        <h2 th:text="${c.title}"></h2>
+        <p th:text="${c.description}"></p>
+      </div>
+      <div th:replace="~{fragments :: metrics(${stats[c.id]})}"></div>
+      <a class="button" th:if="${me.teacher or inside}" th:href="@{/courses/{id}(id=${c.id})}">Открыть курс <span>→</span></a>
+      <form th:unless="${me.teacher or inside}" th:action="@{/study/{id}/enroll(id=${c.id})}" method="post"><button>Записаться на курс</button></form>
+    </div>
+  </article>
+</div>
+<section id="empty" hidden>
+  <h2 th:text="${courses.empty ? 'Здесь пока нет курсов' : 'Курсы не найдены'}"></h2>
+  <p th:unless="${courses.empty}">Измените запрос или выберите другой фильтр.</p>
+  <a th:if="${!me.teacher and page == 'mine'}" href="/">Перейти в каталог →</a>
+</section>
+<script src="/catalog.js"></script>
+</main>
+</body>
+</html>

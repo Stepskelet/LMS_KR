@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Материалы · Лектория</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="reading">
+<a th:href="@{/courses/{id}(id=${course.id})}" th:text="|← ${course.title}|"></a>
+<section>
+  <small th:text="${works == null ? 'Урок' : 'Задание'}"></small>
+  <h1 th:text="${item.title}"></h1>
+  <p th:text="${item.body}"></p>
+</section>
+<th:block th:if="${works != null}">
+  <h2 th:text="${me.teacher ? 'Работы студентов' : 'Мой ответ'}"></h2>
+  <p th:if="${me.teacher and works.empty}">Работ пока нет.</p>
+  <section th:if="${!me.teacher and works.empty}">
+    <form method="post" th:action="@{/study/{id}/submit(id=${item.id})}">
+      <label>Текст ответа<textarea name="answer" required maxlength="10000"></textarea></label>
+      <p>После отправки изменить ответ нельзя.</p>
+      <button>Отправить на проверку</button>
+    </form>
+  </section>
+  <section th:each="w : ${works}">
+    <strong th:if="${me.teacher}" th:text="${names[w.studentId]}"></strong>
+    <p th:text="${w.answer}"></p>
+    <small th:text="${w.grade == null ? 'На проверке' : 'Оценка · ' + w.grade + ' / 100'}"></small>
+    <div class="feedback" th:if="${w.feedback != null}"><strong>Комментарий преподавателя</strong><p th:text="${w.feedback}"></p></div>
+    <form th:if="${me.teacher}" method="post" th:action="@{/teach/submissions/{id}/grade(id=${w.id})}">
+      <label>Оценка от 0 до 100<input type="number" name="grade" min="0" max="100" required th:value="${w.grade}"></label>
+      <label>Комментарий<textarea name="feedback" maxlength="2000" required th:text="${w.feedback}"></textarea></label>
+      <button>Сохранить оценку</button>
+    </form>
+  </section>
+</th:block>
+</main>
+</body>
+</html>

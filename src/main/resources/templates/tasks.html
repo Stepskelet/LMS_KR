@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Задания · Лектория</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+<h1><span th:text="${me.teacher ? 'На проверку' : 'Мои задания'}"></span> <em th:text="${entries.size()}"></em></h1>
+<section class="queue">
+  <p th:if="${entries.empty}" th:text="${me.teacher ? 'Все работы проверены.' : 'Здесь появятся задания ваших курсов.'}"></p>
+  <a class="row" th:each="t : ${entries}" th:href="|/assignments/${t.id}|">
+    <svg><use href="#task"/></svg>
+    <div><small th:text="${t.subject}"></small><strong th:text="${t.title}"></strong></div>
+    <span class="badge" th:classappend="${t.pending > 0 ? 'amber' : (t.grade != null ? 'green' : '')}" th:text="${me.teacher ? 'Ожидают проверки · ' + t.pending : (t.pending > 0 ? 'На проверке' : (t.grade != null ? t.grade + ' / 100' : 'К выполнению'))}"></span>
+    <span>→</span>
+  </a>
+</section>
+</main>
+</body>
+</html>
